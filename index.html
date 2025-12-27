@@ -3,14 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Marathi Calendar - डिसेंबर 2025</title>
+<title>Marathi Calendar - दिनदर्शिका</title>
 <style>
     body { margin:0; font-family: sans-serif; background:#f5f5f5; }
     .header { display:flex; justify-content:space-between; align-items:center; background:#1565c0; color:#fff; padding:10px; }
     .brand { background:#d32f2f; padding:5px 10px; font-weight:bold; font-size:18px; }
     .clock { text-align:right; font-weight:bold; }
-    .month-bar { display:flex; align-items:center; background:#1565c0; padding:5px; color:#fff; }
-    .date-circle { background:#d32f2f; color:#fff; border-radius:50%; width:35px; height:35px; display:flex; align-items:center; justify-content:center; font-weight:bold; margin-right:10px; }
+    .month-bar { display:flex; align-items:center; background:#1565c0; padding:5px; color:#fff; gap:10px; flex-wrap:wrap; }
+    .date-circle { background:#d32f2f; color:#fff; border-radius:50%; width:35px; height:35px; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+    .month-name { flex:1; min-width:200px; }
+    .dropdown-container { display:flex; gap:10px; align-items:center; }
+    .dropdown { padding:5px 10px; border:none; border-radius:5px; background:#fff; color:#1565c0; font-weight:bold; cursor:pointer; font-size:14px; }
+    .dropdown:focus { outline:2px solid #ffeb3b; }
     .strip { background:#e3f2fd; color:#1565c0; text-align:center; font-size:12px; padding:3px; }
     .day-names { display:flex; }
     .day-names div { flex:1; text-align:center; padding:5px 0; font-weight:bold; color:#fff; }
@@ -22,7 +26,7 @@
     .date { font-size:22px; font-weight:bold; margin:5px 0; }
     .festival { font-size:8px; color:#d32f2f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .highlight { background:#fff9c4; }
-    .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+    .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:1000; }
     .modal-content { background:#fff; padding:20px; border-radius:5px; width:80%; max-width:400px; }
     .modal-header { background:#1565c0; color:#fff; text-align:center; padding:10px; font-size:18px; }
     .modal-text { margin:10px 0; color:#212121; }
@@ -38,10 +42,31 @@
 
 <div class="month-bar">
     <div class="date-circle" id="today-date">०</div>
-    <div class="month-name">डिसेंबर २०२५</div>
+    <div class="month-name" id="month-name">डिसेंबर २०२५</div>
+    <div class="dropdown-container">
+        <select class="dropdown" id="month-select">
+            <option value="0">जानेवारी</option>
+            <option value="1">फेब्रुवारी</option>
+            <option value="2">मार्च</option>
+            <option value="3">एप्रिल</option>
+            <option value="4">मे</option>
+            <option value="5">जून</option>
+            <option value="6">जुलै</option>
+            <option value="7">ऑगस्ट</option>
+            <option value="8">सप्टेंबर</option>
+            <option value="9">ऑक्टोबर</option>
+            <option value="10">नोव्हेंबर</option>
+            <option value="11" selected>डिसेंबर</option>
+        </select>
+        <select class="dropdown" id="year-select">
+            <option value="2025" selected>२०२५</option>
+            <option value="2026">२०२६</option>
+            <option value="2027">२०२७</option>
+        </select>
+    </div>
 </div>
 
-<div class="strip">मार्गशीर्ष - पौष | शालिवाहन शके १९४७ | विक्रम संवत् २०८२</div>
+<div class="strip" id="strip">मार्गशीर्ष - पौष | शालिवाहन शके १९४७ | विक्रम संवत् २०८२</div>
 
 <div class="day-names">
     <div class="sun">र</div>
@@ -68,13 +93,42 @@
 </div>
 
 <script>
-const calData = [
-    [ {d:"", t:"", n:""}, {d:"1", t:"मार्गशीर्ष 12", n:"न. रेवती"}, {d:"2", t:"मार्गशीर्ष 13", n:"भौमप्रदोष", f:true}, {d:"3", t:"मार्गशीर्ष 14", n:"न. भरणी"}, {d:"4", t:"पौर्णिमा", n:"दत्त जयंती", f:true}, {d:"5", t:"मार्गशीर्ष 1", n:"न. रोहिणी"}, {d:"6", t:"मार्गशीर्ष 2", n:"न. मृगशीर्ष"}],
-    [ {d:"7", t:"मार्गशीर्ष 3", n:"संकष्ट चतुर्थी", f:true, sun:true}, {d:"8", t:"मार्गशीर्ष 4", n:"न. पुष्य"}, {d:"9", t:"मार्गशीर्ष 5", n:"न. आश्लेषा"}, {d:"10", t:"मार्गशीर्ष 6", n:"न. मघा"}, {d:"11", t:"मार्गशीर्ष 7", n:"न. पूर्वा"}, {d:"12", t:"मार्गशीर्ष 8", n:"न. उत्तरा"}, {d:"13", t:"मार्गशीर्ष 9", n:"न. हस्त"}],
-    [ {d:"14", t:"मार्गशीर्ष 10", n:"न. हस्त", sun:true}, {d:"15", t:"मार्गशीर्ष 11", n:"न. चित्रा"}, {d:"16", t:"मार्गशीर्ष 12", n:"भौमप्रदोष", f:true}, {d:"17", t:"मार्गशीर्ष 13", n:"प्रदोष", f:true}, {d:"18", t:"मार्गशीर्ष 14", n:"न. अनुराधा"}, {d:"19", t:"अमावास्या", n:"न. ज्येष्ठा"}, {d:"20", t:"अमावास्या", n:"न. मूळ"}],
-    [ {d:"21", t:"पौष शु. 1", n:"न. पूर्वाषाढा", sun:true}, {d:"22", t:"पौष शु. 2", n:"न. उत्तराषाढा"}, {d:"23", t:"पौष शु. 3", n:"न. श्रवण"}, {d:"24", t:"पौष शु. 4", n:"न. धनिष्ठा"}, {d:"25", t:"पौष शु. 5", n:"नाताळ", f:true}, {d:"26", t:"पौष शु. 6", n:"न. पूर्वाषाढा"}, {d:"27", t:"पौष शु. 7", n:"न. उत्तराषाढा"}],
-    [ {d:"28", t:"पौष शु. 8", n:"श्री दुर्गाष्टमी", f:true, sun:true}, {d:"29", t:"पौष शु. 9", n:"न. रेवती"}, {d:"30", t:"पौष शु. 10", n:"न. भरणी"}, {d:"31", t:"पौष शु. 12", n:"न. कृत्तिका"}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}]
-];
+const monthNames = ['जानेवारी', 'फेब्रुवारी', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टेंबर', 'ऑक्टोबर', 'नोव्हेंबर', 'डिसेंबर'];
+
+// Calendar data for 2025 December (from original file)
+const calendarData2025 = {
+    11: [
+        [ {d:"", t:"", n:""}, {d:"1", t:"मार्गशीर्ष 12", n:"न. रेवती"}, {d:"2", t:"मार्गशीर्ष 13", n:"भौमप्रदोष", f:true}, {d:"3", t:"मार्गशीर्ष 14", n:"न. भरणी"}, {d:"4", t:"पौर्णिमा", n:"दत्त जयंती", f:true}, {d:"5", t:"मार्गशीर्ष 1", n:"न. रोहिणी"}, {d:"6", t:"मार्गशीर्ष 2", n:"न. मृगशीर्ष"}],
+        [ {d:"7", t:"मार्गशीर्ष 3", n:"संकष्ट चतुर्थी", f:true, sun:true}, {d:"8", t:"मार्गशीर्ष 4", n:"न. पुष्य"}, {d:"9", t:"मार्गशीर्ष 5", n:"न. आश्लेषा"}, {d:"10", t:"मार्गशीर्ष 6", n:"न. मघा"}, {d:"11", t:"मार्गशीर्ष 7", n:"न. पूर्वा"}, {d:"12", t:"मार्गशीर्ष 8", n:"न. उत्तरा"}, {d:"13", t:"मार्गशीर्ष 9", n:"न. हस्त"}],
+        [ {d:"14", t:"मार्गशीर्ष 10", n:"न. हस्त", sun:true}, {d:"15", t:"मार्गशीर्ष 11", n:"न. चित्रा"}, {d:"16", t:"मार्गशीर्ष 12", n:"भौमप्रदोष", f:true}, {d:"17", t:"मार्गशीर्ष 13", n:"प्रदोष", f:true}, {d:"18", t:"मार्गशीर्ष 14", n:"न. अनुराधा"}, {d:"19", t:"अमावास्या", n:"न. ज्येष्ठा"}, {d:"20", t:"अमावास्या", n:"न. मूळ"}],
+        [ {d:"21", t:"पौष शु. 1", n:"न. पूर्वाषाढा", sun:true}, {d:"22", t:"पौष शु. 2", n:"न. उत्तराषाढा"}, {d:"23", t:"पौष शु. 3", n:"न. श्रवण"}, {d:"24", t:"पौष शु. 4", n:"न. धनिष्ठा"}, {d:"25", t:"पौष शु. 5", n:"नाताळ", f:true}, {d:"26", t:"पौष शु. 6", n:"न. पूर्वाषाढा"}, {d:"27", t:"पौष शु. 7", n:"न. उत्तराषाढा"}],
+        [ {d:"28", t:"पौष शु. 8", n:"श्री दुर्गाष्टमी", f:true, sun:true}, {d:"29", t:"पौष शु. 9", n:"न. रेवती"}, {d:"30", t:"पौष शु. 10", n:"न. भरणी"}, {d:"31", t:"पौष शु. 12", n:"न. कृत्तिका"}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}]
+    ]
+};
+
+// Strip data for different years/months
+const stripData = {
+    2025: {
+        11: "मार्गशीर्ष - पौष | शालिवाहन शके १९४७ | विक्रम संवत् २०८२"
+    },
+    2026: {
+        0: "पौष - माघ | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        1: "माघ - फाल्गुन | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        2: "फाल्गुन - चैत्र | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        3: "चैत्र - वैशाख | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        4: "वैशाख - ज्येष्ठ | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        5: "ज्येष्ठ - आषाढ | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        6: "आषाढ - श्रावण | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        7: "श्रावण - भाद्रपद | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        8: "भाद्रपद - आश्विन | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        9: "आश्विन - कार्तिक | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        10: "कार्तिक - मार्गशीर्ष | शालिवाहन शके १९४८ | विक्रम संवत् २०८३",
+        11: "मार्गशीर्ष - पौष | शालिवाहन शके १९४८ | विक्रम संवत् २०८३"
+    }
+};
+
+let currentMonth = 11; // December
+let currentYear = 2025;
 
 function toMarathi(num){
     if(num==undefined) return "";
@@ -85,52 +139,165 @@ function toMarathi(num){
 function updateClock(){
     const now = new Date();
     document.getElementById('clock').innerText = toMarathi(now.getHours()) + ":" + toMarathi(now.getMinutes().toString().padStart(2,'0')) + ":" + toMarathi(now.getSeconds().toString().padStart(2,'0'));
-    document.getElementById('today-date').innerText = toMarathi(now.getDate());
+    if(now.getMonth() === currentMonth && now.getFullYear() === currentYear) {
+        document.getElementById('today-date').innerText = toMarathi(now.getDate());
+    } else {
+        document.getElementById('today-date').innerText = "";
+    }
 }
 setInterval(updateClock, 1000);
 updateClock();
 
-const calendarDiv = document.getElementById('calendar');
+function getDaysInMonth(month, year) {
+    return new Date(year, month + 1, 0).getDate();
+}
 
-calData.forEach(row=>{
-    row.forEach(cell=>{
-        const cellDiv = document.createElement('div');
-        cellDiv.classList.add('cell');
-        if(cell.d && cell.d==new Date().getDate().toString()) cellDiv.classList.add('highlight');
-        if(cell.f) cellDiv.querySelector?.('festival')?.classList?.add('highlight');
+function getFirstDayOfMonth(month, year) {
+    return new Date(year, month, 1).getDay();
+}
+
+function generateCalendarData(month, year) {
+    const daysInMonth = getDaysInMonth(month, year);
+    const firstDay = getFirstDayOfMonth(month, year);
+    const calData = [];
+    let currentDay = 1;
+    let week = [];
+    
+    // Add empty cells for days before month starts
+    for (let i = 0; i < firstDay; i++) {
+        week.push({d: "", t: "", n: ""});
+    }
+    
+    // Add days of the month
+    while (currentDay <= daysInMonth) {
+        const dayIndex = (firstDay + currentDay - 1) % 7;
+        const isSunday = dayIndex === 0;
         
-        const tithiDiv = document.createElement('div');
-        tithiDiv.className='tithi';
-        tithiDiv.innerText = cell.t || '';
-        cellDiv.appendChild(tithiDiv);
+        const cell = {
+            d: currentDay.toString(),
+            t: "",
+            n: ""
+        };
         
-        const dateDiv = document.createElement('div');
-        dateDiv.className='date';
-        dateDiv.innerText = cell.d ? toMarathi(cell.d) : '';
-        if(cell.f) dateDiv.style.color='#d32f2f';
-        cellDiv.appendChild(dateDiv);
+        if (isSunday) {
+            cell.sun = true;
+        }
         
-        const festDiv = document.createElement('div');
-        festDiv.className='festival';
-        festDiv.innerText = cell.n || '';
-        if(cell.f) festDiv.style.color='#d32f2f';
-        cellDiv.appendChild(festDiv);
+        week.push(cell);
+        currentDay++;
         
-        cellDiv.addEventListener('click', ()=>showDetails(cell));
-        calendarDiv.appendChild(cellDiv);
+        if (week.length === 7) {
+            calData.push(week);
+            week = [];
+        }
+    }
+    
+    // Fill remaining days in last week with empty cells
+    while (week.length < 7) {
+        week.push({d: "", t: "", n: ""});
+    }
+    
+    if (week.length > 0) {
+        calData.push(week);
+    }
+    
+    return calData;
+}
+
+function loadCalendarData(month, year) {
+    // Use stored data for 2025 December (with full tithi/festival data)
+    if (year === 2025 && month === 11 && calendarData2025[11]) {
+        return calendarData2025[11];
+    }
+    
+    // For 2026, we'll use the same structure but with generated dates
+    // The tithi and festival data can be added later
+    // For now, generate basic calendar structure
+    return generateCalendarData(month, year);
+}
+
+function renderCalendar(calData, month, year) {
+    const calendarDiv = document.getElementById('calendar');
+    calendarDiv.innerHTML = '';
+    
+    calData.forEach(row => {
+        row.forEach(cell => {
+            const cellDiv = document.createElement('div');
+            cellDiv.classList.add('cell');
+            
+            const today = new Date();
+            if (cell.d && cell.d == today.getDate().toString() && 
+                today.getMonth() === month && today.getFullYear() === year) {
+                cellDiv.classList.add('highlight');
+            }
+            
+            const tithiDiv = document.createElement('div');
+            tithiDiv.className = 'tithi';
+            tithiDiv.innerText = cell.t || '';
+            cellDiv.appendChild(tithiDiv);
+            
+            const dateDiv = document.createElement('div');
+            dateDiv.className = 'date';
+            dateDiv.innerText = cell.d ? toMarathi(cell.d) : '';
+            if (cell.f) dateDiv.style.color = '#d32f2f';
+            cellDiv.appendChild(dateDiv);
+            
+            const festDiv = document.createElement('div');
+            festDiv.className = 'festival';
+            festDiv.innerText = cell.n || '';
+            if (cell.f) festDiv.style.color = '#d32f2f';
+            cellDiv.appendChild(festDiv);
+            
+            cellDiv.addEventListener('click', () => showDetails(cell, month, year));
+            calendarDiv.appendChild(cellDiv);
+        });
     });
-});
-
-function showDetails(cell){
-    document.getElementById('modal-title').innerText = "तारीख: " + toMarathi(cell.d) + " डिसेंबर २०२५";
-    document.getElementById('modal-tithi').innerText = "तिथी: " + (cell.t||"");
-    document.getElementById('modal-festival').innerText = "विशेष: " + (cell.n||"नाही");
-    document.getElementById('modal').style.display='flex';
 }
 
-function closeModal(){
-    document.getElementById('modal').style.display='none';
+function updateCalendar() {
+    const month = parseInt(document.getElementById('month-select').value);
+    const year = parseInt(document.getElementById('year-select').value);
+    
+    currentMonth = month;
+    currentYear = year;
+    
+    // Update month name
+    document.getElementById('month-name').innerText = monthNames[month] + ' ' + toMarathi(year);
+    
+    // Update strip
+    if (stripData[year] && stripData[year][month]) {
+        document.getElementById('strip').innerText = stripData[year][month];
+    } else {
+        // Default strip for other years
+        const shakaYear = year - 78;
+        const vikramYear = year + 57;
+        document.getElementById('strip').innerText = `शालिवाहन शके ${toMarathi(shakaYear)} | विक्रम संवत् ${toMarathi(vikramYear)}`;
+    }
+    
+    // Load and render calendar
+    const calData = loadCalendarData(month, year);
+    renderCalendar(calData, month, year);
+    
+    updateClock();
 }
+
+function showDetails(cell, month, year) {
+    document.getElementById('modal-title').innerText = "तारीख: " + toMarathi(cell.d) + " " + monthNames[month] + " " + toMarathi(year);
+    document.getElementById('modal-tithi').innerText = "तिथी: " + (cell.t || "");
+    document.getElementById('modal-festival').innerText = "विशेष: " + (cell.n || "नाही");
+    document.getElementById('modal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+}
+
+// Event listeners
+document.getElementById('month-select').addEventListener('change', updateCalendar);
+document.getElementById('year-select').addEventListener('change', updateCalendar);
+
+// Initialize calendar
+updateCalendar();
 </script>
 
 </body>
