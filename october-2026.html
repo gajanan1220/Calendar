@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marathi Calendar - ऑक्टोबर 2026</title>
+<style>
+    body { margin:0; font-family: sans-serif; background:#f5f5f5; }
+    .header { display:flex; justify-content:space-between; align-items:center; background:#1565c0; color:#fff; padding:10px; }
+    .brand { background:#d32f2f; padding:5px 10px; font-weight:bold; font-size:18px; }
+    .clock { text-align:right; font-weight:bold; }
+    .month-bar { display:flex; align-items:center; background:#1565c0; padding:5px; color:#fff; }
+    .date-circle { background:#d32f2f; color:#fff; border-radius:50%; width:35px; height:35px; display:flex; align-items:center; justify-content:center; font-weight:bold; margin-right:10px; }
+    .strip { background:#e3f2fd; color:#1565c0; text-align:center; font-size:12px; padding:3px; }
+    .day-names { display:flex; }
+    .day-names div { flex:1; text-align:center; padding:5px 0; font-weight:bold; color:#fff; }
+    .day-names .sun { background:#ffeb3b; color:#d32f2f; }
+    .day-names .weekday { background:#1565c0; }
+    .calendar { display:grid; grid-template-columns: repeat(7, 1fr); gap:2px; margin:5px; }
+    .cell { background:#fff; padding:5px; display:flex; flex-direction:column; cursor:pointer; border-radius:5px; height:100px; position:relative; }
+    .tithi { font-size:8px; color:#000; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .date { font-size:22px; font-weight:bold; margin:5px 0; }
+    .festival { font-size:8px; color:#d32f2f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .highlight { background:#fff9c4; }
+    .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; }
+    .modal-content { background:#fff; padding:20px; border-radius:5px; width:80%; max-width:400px; }
+    .modal-header { background:#1565c0; color:#fff; text-align:center; padding:10px; font-size:18px; }
+    .modal-text { margin:10px 0; color:#212121; }
+    .btn-close { background:#d32f2f; color:#fff; border:none; padding:10px; width:100%; cursor:pointer; border-radius:5px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <div class="brand">📅 दिनदर्शिका</div>
+    <div class="clock" id="clock">--:--:--</div>
+</div>
+
+<div class="month-bar">
+    <div class="date-circle" id="today-date">०</div>
+    <div class="month-name">ऑक्टोबर २०२६</div>
+</div>
+
+<div class="strip">आश्विन - कार्तिक | शालिवाहन शके १९४८ | विक्रम संवत् २०८३</div>
+
+<div class="day-names">
+    <div class="sun">र</div>
+    <div class="weekday">सो</div>
+    <div class="weekday">मं</div>
+    <div class="weekday">बु</div>
+    <div class="weekday">गु</div>
+    <div class="weekday">शु</div>
+    <div class="weekday">श</div>
+</div>
+
+<div class="calendar" id="calendar">
+    <!-- Calendar cells will be injected here -->
+</div>
+
+<!-- Modal for details -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="modal-title"></div>
+        <div class="modal-text" id="modal-tithi"></div>
+        <div class="modal-text" id="modal-festival"></div>
+        <button class="btn-close" onclick="closeModal()">बंद करा</button>
+    </div>
+</div>
+
+<script>
+const calData = [
+    [ {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"1", t:"", n:""}, {d:"2", t:"", n:""}, {d:"3", t:"", n:""} ],
+    [ {d:"4", t:"", n:"", sun:true}, {d:"5", t:"", n:""}, {d:"6", t:"", n:""}, {d:"7", t:"", n:""}, {d:"8", t:"", n:""}, {d:"9", t:"", n:""}, {d:"10", t:"", n:""} ],
+    [ {d:"11", t:"", n:"", sun:true}, {d:"12", t:"", n:""}, {d:"13", t:"", n:""}, {d:"14", t:"", n:""}, {d:"15", t:"", n:""}, {d:"16", t:"", n:""}, {d:"17", t:"", n:""} ],
+    [ {d:"18", t:"", n:"", sun:true}, {d:"19", t:"", n:""}, {d:"20", t:"", n:""}, {d:"21", t:"", n:""}, {d:"22", t:"", n:""}, {d:"23", t:"", n:""}, {d:"24", t:"", n:""} ],
+    [ {d:"25", t:"", n:"", sun:true}, {d:"26", t:"", n:""}, {d:"27", t:"", n:""}, {d:"28", t:"", n:""}, {d:"29", t:"", n:""}, {d:"30", t:"", n:""}, {d:"31", t:"", n:""} ],
+    [ {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""}, {d:"", t:"", n:""} ],
+]
+
+function toMarathi(num){
+    if(num==undefined) return "";
+    const map = { '0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९' };
+    return num.toString().split('').map(ch=>map[ch]||ch).join('');
+}
+
+function updateClock(){
+    const now = new Date();
+    document.getElementById('clock').innerText = toMarathi(now.getHours()) + ":" + toMarathi(now.getMinutes().toString().padStart(2,'0')) + ":" + toMarathi(now.getSeconds().toString().padStart(2,'0'));
+    if(now.getMonth() === 9 && now.getFullYear() === 2026) {
+        document.getElementById('today-date').innerText = toMarathi(now.getDate());
+    }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+const calendarDiv = document.getElementById('calendar');
+
+calData.forEach(row=>{
+    row.forEach(cell=>{
+        const cellDiv = document.createElement('div');
+        cellDiv.classList.add('cell');
+        const today = new Date();
+        if(cell.d && cell.d==today.getDate().toString() && today.getMonth() === 9 && today.getFullYear() === 2026) cellDiv.classList.add('highlight');
+        if(cell.f) cellDiv.querySelector?.('festival')?.classList?.add('highlight');
+        
+        const tithiDiv = document.createElement('div');
+        tithiDiv.className='tithi';
+        tithiDiv.innerText = cell.t || '';
+        cellDiv.appendChild(tithiDiv);
+        
+        const dateDiv = document.createElement('div');
+        dateDiv.className='date';
+        dateDiv.innerText = cell.d ? toMarathi(cell.d) : '';
+        if(cell.f) dateDiv.style.color='#d32f2f';
+        cellDiv.appendChild(dateDiv);
+        
+        const festDiv = document.createElement('div');
+        festDiv.className='festival';
+        festDiv.innerText = cell.n || '';
+        if(cell.f) festDiv.style.color='#d32f2f';
+        cellDiv.appendChild(festDiv);
+        
+        cellDiv.addEventListener('click', ()=>showDetails(cell));
+        calendarDiv.appendChild(cellDiv);
+    });
+});
+
+function showDetails(cell){
+    document.getElementById('modal-title').innerText = "तारीख: " + toMarathi(cell.d) + " ऑक्टोबर २०२६";
+    document.getElementById('modal-tithi').innerText = "तिथी: " + (cell.t||"");
+    document.getElementById('modal-festival').innerText = "विशेष: " + (cell.n||"नाही");
+    document.getElementById('modal').style.display='flex';
+}
+
+function closeModal(){
+    document.getElementById('modal').style.display='none';
+}
+</script>
+
+</body>
+</html>
